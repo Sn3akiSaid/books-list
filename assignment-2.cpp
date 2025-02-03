@@ -21,21 +21,8 @@ int main()
   char data_file[100];
   // int number_courses;
 
-  // Ask user to enter filename
-  std::cout<<"Enter data filename: ";
-  std::cin>>data_file;
-
   // Open file (you must check if successful)
   std::fstream course_stream(data_file);
-
-  // Allocate memory for data 
-
-  // Read data from file
-  //e.g. 
-  //for(int i{};i<Ndata;i++) 
-  //  {
-  //
-  //  }
 
   // Close file
   course_stream.close();
