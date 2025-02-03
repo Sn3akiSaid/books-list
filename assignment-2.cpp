@@ -2,7 +2,7 @@
 // Assignment 2
 
 // Program to compute mean, standard deviation and standard
-// error of the a set of courses. Data is read from file
+// error of the a set of book prices. Data is read from file
 
 // Skeleton code - assessed components are missing
 
@@ -40,9 +40,9 @@ int main()
   // Close file
   course_stream.close();
 
-  // Print number of courses requested
+  // Print number of books requested
 
-  // Compute mean, standard deviation and  standard error of mean
+  // Compute mean, standard deviation and  standard error of mean for book prices
 
   // Free memory
 
