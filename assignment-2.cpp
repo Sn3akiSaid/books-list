@@ -10,11 +10,13 @@
 #include<iomanip>
 #include<fstream>
 #include<cmath>
+#include<vector>
 
 // Functions to compute mean, standard deviation or for other tasks.
 
 // Main function
-
+//int mean()
+//int stddv()
 int main()
 {
   // Define variables
