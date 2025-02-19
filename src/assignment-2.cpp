@@ -1,10 +1,10 @@
+// Written by: Aleksandar Taragoshev
+// Student ID: 10630459
 // PHYS30762 Programming in C++
 // Assignment 2
 
 // Program to compute mean, standard deviation and standard
 // error of the a set of book prices. Data is read from file
-
-// Skeleton code - assessed components are missing
 
 #include<iostream>
 #include<iomanip>
@@ -16,54 +16,83 @@
 
 // Functions to compute mean, standard deviation or for other tasks.
 
-// Main function
-float mean_price(int number_of_books, float price_of_book)
+double mean_price(const std::vector<double>& price_of_book,
+                                         int number_of_books)
 {
-  int i=0;
-  float sum=0;
-  for(i=1; i<=number_of_books, i++)
+  //Take number of books from price vector
+  double sum_mean=0;
   
-    sum += 1/number_of_books*(i);
-  
+  for(int i=0; i < number_of_books; i++) 
+
+    sum_mean += price_of_book[i];
+    
+  return sum_mean / number_of_books;
 }
-//int stddv()
-int main()
+
+double standard_deviation(const std::vector<double>& price_of_book,
+                                                 int number_of_books,
+                                                 double mean)
 {
-  // Define variables
+  double sum_standard_deviation=0;
 
+  for(int i=0; i < number_of_books; i++)
 
-  // Open file and perform error checks
+    sum_standard_deviation += pow((price_of_book[i] - mean), 2);
 
-  std::string books_data{"books_data.dat"};
+  return sqrt(1 / (number_of_books - 1) * sum_standard_deviation);
+}
 
-  std::ifstream books_list(books_data);
+double standard_error(double standard_deviation, int number_of_books)
+{
+  return standard_deviation / sqrt(number_of_books);
+}
+
+std::ifstream file_validation(const std::string& file_name)
+{
+  std::ifstream file(file_name);
   
   //Checks if the file can be opened
-  if(!books_list.good())
+  if(!file.good())
   {
     std::cerr<<"ERROR: Cannot open file.";
-    return(1);
+    return std::ifstream();
   }
 
   //Checks if the file can be read
-  if(books_list.fail())
+  if(file.fail())
   {
     std::cerr<<"Read Error: File cannot be read.";
-    return(1);
+    return std::ifstream();
   }
+  return file;
+}
 
-  //Close file when it has finished reading
+int main()
+{
+  // Datafile variables
+  std::vector<double> price;
+  std::vector<std::string> field;
+  std::vector<std::string> author;
+  std::vector<std::string> title;
+
+  // Assign filename
+  std::string books_data{"books_data.dat"};
+  
+  std::ifstream books_list = file_validation(books_data);
+  if (!books_list.is_open()) return 1; // Exit if the file cannot be opened or read
+  
   std::vector<std::string> lines;
 
   std::string line;
-
+//Close file when it has finished reading
   while (std::getline(books_list, line))
   {
     lines.push_back(line);
   }
  
   books_list.close();
-
+// NEED TO MAKE A FUNCTION THAT PARSES DATA, TWO SETS OF VECTORS ONE FOR PRICE ONE FOR REST
+  int number_of_books=price.size();
   // Print number of books requested
   // std::<<course_stream<<endl; // This line has a syntax error and is commented out
 
