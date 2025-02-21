@@ -13,7 +13,7 @@
 #include<vector>
 #include<string>
 #include<sstream>
-
+#include<tuple>
 // Functions to compute mean, standard deviation or for other tasks.
 
 double mean_price(const std::vector<double>& price_of_book,
@@ -74,46 +74,84 @@ bool find_price(const std::string& full_string)
   double price;
   return iss>>price>>std::ws && iss.eof();
 }
+std::tuple<std::string,
+           std::string,
+           std::string,
+           std::string> parse_lines(const std::string &line)
+           {
+            
+           }
+// void parse_lines(const std::string& line,
+//                 std::vector<double>& price,
+//                 std::vector<std::string>& field,
+//                 std::vector<std::string>& author,
+//                 std::vector<std::string>& title)
+//   {
+//   //std::istringstream iss(line);
+//   //std::string segment;
 
-void parse_lines(const std::string& line,
-               std::vector<double>& price,
-               std::vector<std::string>& field,
-               std::vector<std::string>& author,
-               std::vector<std::string>& title)
-{
-  std::istringstream iss(line);
-  std::string segment;
+//   int column = 0;
+//   size_t start = 0;
+//   size_t end = line.find("    ");
 
-  int column = 0;
+//   while (end != std::string::npos)
+//   {
+//     std::string segment = line.substr(start, end - start);
+//     //std::cout << segment << std::endl;
+//     std::cout << "Segment found: " << segment << " at position " << start << "-" << end << std::endl;
 
-  while (iss >> segment)
-  {
-    if (find_price(segment))
-    {
-      price.push_back(std::stod(segment));
-    }
-    else
-    {
-      switch (column)
-      {
-        case 0:
-          field.push_back(segment);
-          break;
-        case 1:
-          author.push_back(segment);
-          break;
-        case 2:
-          title.push_back(segment);
-          break;
-      }
-    }
-  }
-}
+//     if(find_price(segment))
+//     {
+//       price.push_back(std::stod(segment));
+//     }
+//     else
+//     {
+//       switch (column)
+//       {
+//         case 0:
+//           field.push_back(segment);
+//           break;
+//         case 1:
+//           author.push_back(segment);
+//           break;
+//         case 2:
+//           title.push_back(segment);
+//           break;
+//       }
+//     }
+//   }
+//   start = end + 4;
+//   end = line.find("    " , start);
+//   column++;
+
+//   std::string segment = line.substr(start);
+//   if (find_price(segment))
+//   {
+//     price.push_back(std::stod(segment));
+//   }
+//   else
+//   {
+//     switch (column)
+//     {
+//       case 0:
+//         field.push_back(segment);
+//         break;
+//       case 1:
+//         author.push_back(segment);
+//         break;
+//       case 2:
+//         title.push_back(segment);
+//         break;
+//      }
+//   }
+//   }
 //Main program
 
 int main()
 {
   // Datafile variables
+  //std::vector<std::string> lines;
+  std::string line;
   std::vector<double> price;
   std::vector<std::string> field;
   std::vector<std::string> author;
@@ -125,21 +163,14 @@ int main()
   std::ifstream books_list = file_validation(books_data);
   if (!books_list.is_open()) return 1; // Exit if the file cannot be opened or read
   
-  std::vector<std::string> lines;
-
-  std::string line;
 
 //Close file when it has finished reading
   while (std::getline(books_list, line))
   {
-    lines.push_back(line);
+    parse_lines(line,price,field,author,title);
   }
-  //for (const auto& line : lines)
-  //{
-  //  std::cout << line << std::endl;
-  //}
-
   books_list.close();
-// NEED TO MAKE A FUNCTION THAT PARSES DATA, TWO SETS OF VECTORS ONE FOR PRICE ONE FOR REST
-    return 0;
+  std::cout<<author[4]<<std::endl;
+
+  return 0;
 }
