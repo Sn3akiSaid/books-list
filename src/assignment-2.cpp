@@ -5,6 +5,12 @@
 
 // Program to compute mean, standard deviation and standard
 // error of the a set of book prices. Data is read from file
+// and parsed into respective categories. Checks are done
+// throughout. The user is asked if they want to sort the
+// pick a specific subject and if they want to sort by author.
+// Finally, once the user has specified their filtering,
+// statistics based on it are outputted.
+
 #include <iostream>
 #include <fstream>
 #include <vector>
@@ -38,7 +44,7 @@ struct Book
 std::vector<std::string> parse_data(const std::string& line)
 {
     std::vector<std::string> columns;
-    std::string delimiter = "    "; // Four literal spaces
+    std::string delimiter = "    "; // Define delimiter to 4 spaces
     size_t start = 0;
     while (true)
     {
@@ -69,17 +75,17 @@ std::vector<Book> read_file(const std::string& filename)
     std::string line;
     while (std::getline(file, line))
     {
-        // Handle Windows line endings: remove trailing '\r'
+        // Remove trailing '\r'
         if (!line.empty() && line.back() == '\r')
         {
             line.pop_back();
         }
 
-        // Split line into exactly 4 parts based on "    "
+        // Split line into exactly 4 parts based on "    " delimiter
         std::vector<std::string> parts = parse_data(line);
         if (parts.size() != 4) {
-            // If it's not exactly 4 parts, skip or handle the error
-            std::cerr << "Line doesn't have 4 columns (split by 4 spaces): " << line << std::endl;
+            // Check if the file is parsed correctly
+            std::cerr << "Line "<< line << "is not separated by 4 spaces\n" << std::endl;
             continue;
         }
 
@@ -89,7 +95,7 @@ std::vector<Book> read_file(const std::string& filename)
         {
             book.price = std::stod(parts[0]);
         } catch (const std::exception& e)
-
+        // Check for invalid price inputs
         {
             std::cerr << "Invalid price: " << parts[0] << " in line: " << line << std::endl;
             continue;
@@ -104,7 +110,15 @@ std::vector<Book> read_file(const std::string& filename)
     return books;
 }
 
-// Sort books
+// Convert a string to lowercase.
+std::string to_lower(const std::string &s) {
+  std::string result = s;
+  std::transform(result.begin(), result.end(), result.begin(), 
+                 [](unsigned char c) { return std::tolower(c); });
+  return result;
+}
+
+// Sort books by author.
 void sort_books(std::vector<Book>& books)
 {
   std::sort(books.begin(), books.end(), [](const Book& a, const Book& b)
@@ -113,14 +127,14 @@ void sort_books(std::vector<Book>& books)
   });
 }
 
-// Filter by subject
+// Filter by subject.
 std::vector<Book> filter_books_by_subject(const std::vector<Book>& books, 
                                         const std::string& subject)
 {
   std::vector<Book> filtered;
   for (auto &b : books)
   {
-      if (b.subject == subject)
+      if (to_lower(b.subject) == subject)
       {
           filtered.push_back(b);
       }
@@ -128,7 +142,7 @@ std::vector<Book> filter_books_by_subject(const std::vector<Book>& books,
   return filtered;
 }
 
-
+// Function to print all books.
 void print_books(const std::vector<Book>& books)
 {
     for (auto &b : books)
@@ -136,8 +150,24 @@ void print_books(const std::vector<Book>& books)
         std::cout << b.to_string() << std::endl;
     }
 }
-// Some example placeholders for your other functions...
-// Stats functions
+
+// Function to print without subject. Used if user specifies subject themselves.
+void print_books_no_subject(const std::vector<Book>& books)
+{
+    for (auto &b : books)
+    {
+        std::ostringstream oss;
+        oss << std::fixed << std::setprecision(2);
+        // Omit subject
+        oss << " | Price: £" << b.price
+            << " | Author: " << b.author
+            << " | Title: " << b.title;
+        std::cout << oss.str() << std::endl;
+    }
+}
+
+
+// Statistics.
 double mean_price(const std::vector<double>& price_of_book)
 {
     double sum = 0.0;
@@ -167,6 +197,15 @@ double standard_error(double standard_deviation, int number_of_books)
 
 int main()
 {
+    // Define Variables
+    char choice;
+    char sort_choice;
+    bool filtered = false;
+    bool sorted   = false;
+    std::string filtered_subject;
+    std::string user_input;
+
+    // File Reading and checks
     std::string filename = "books_data.dat";
     std::vector<Book> books = read_file(filename);
     if (books.empty())
@@ -175,48 +214,111 @@ int main()
         return 1;
     }
 
-    // ... same user interaction logic ...
-    std::cout << "\nHere is the full unfiltered books list:\n " << std::endl;
-    print_books(books);
-
-    std::cout << "\nWould you like to print all books (A) or filter by subject (S)? ";
-    char choice;
-    std::cin >> choice;
-
     std::vector<Book> selected_books = books;
 
+    // Print out the full formatted book list.
+    std::cout << "\nHere is the full unfiltered books list:\n\n";
+    print_books(books);
+
+    // Ask user about book subjects.
+    std::cout << "\nThere are 3 book categories: Physics, Chemistry and Mathematics.\n \nWould you like information about all books (A) or filter by subject (S)? ";
+    std::cin >> choice;
+
+    // Filter by subject if user requests.
     if (choice == 'S' || choice == 's')
     {
-        std::string subject;
-        std::cout << "Enter subject: ";
-        std::cin.ignore();
-        std::getline(std::cin, subject);
-        selected_books = filter_books_by_subject(books, subject);
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        while (true)
+        {
+            std::cout << "\nEnter subject: ";
+            std::getline(std::cin, user_input);
+          	filtered_subject = to_lower(user_input);
+            // Ask user to try again if the entered subject was incorrect.
+            if (filtered_subject.empty())
+            {
+                std::cout << "Empty subject. Please try again.\n";
+                continue;
+            }
+
+            selected_books = filter_books_by_subject(books, filtered_subject);
+            if (!selected_books.empty())
+            {
+                filtered = true;
+                break; // success
+            }
+            else
+            {
+                std::cout << "No books found for subject '" 
+                          << filtered_subject 
+                          << "'. Please try again.\n";
+            }
+        }
     }
 
-    std::cout << "\nDo you want to sort books by author? (Y/N): ";
-    char sort_choice;
-    std::cin >> sort_choice;
-
-    if (sort_choice == 'Y' || sort_choice == 'y')
+    // Ask user if they want to sort by author.
+    while(true)
     {
-        sort_books(selected_books);
+      std::cout << "\nDo you want to sort books by author? (Y/N): ";
+      std::cin >> sort_choice;
+
+      // 5) Sort if user requests
+      if (sort_choice == 'Y' || sort_choice == 'y')
+      {
+          sort_books(selected_books);
+          sorted = true;
+          break;
+      }
+      
+      else if (sort_choice == 'N' || sort_choice == 'n')
+      {
+        // Do not sort.
+        break;
+      }
+
+      else
+      {
+        std::cout << "\nInvalid input, please try again.\n";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+      }
     }
 
-    std::cout << selected_books.size() << "books in:" ;
-    print_books(selected_books);
+    if (filtered || sorted)
+    {
+        // If user filtered, omit subject in the final print.
+        if (filtered)
+        {
+            std::cout << "\n" << selected_books.size() << " books in " 
+                      << filtered_subject << ":\n";
+            print_books_no_subject(selected_books);
+        }
+        else
+        {
+            // Print full books list sorted by author.
+            std::cout << "\n" << selected_books.size() << " books (sorted by author):\n";
+            print_books(selected_books);
+        }
+    }
+    else
+    {
+      // If user neither filtered nor sorted do not reprint full unsorted list.
+    }
 
-    // stats example
+    // Build vector of prices for the final selection
     std::vector<double> prices;
-    for (auto &b : selected_books) prices.push_back(b.price);
+    for (auto &b : selected_books) {
+        prices.push_back(b.price);
+    }
+
     double mean = mean_price(prices);
     double stddv = standard_deviation(prices, mean);
     double stderr = standard_error(stddv, prices.size());
 
     std::cout << "\nStatistics for current selection:\n"
-              << "Mean Price: £" << std::fixed << std::setprecision(2) << mean << "\n"
-              << "Standard Deviation: £" << stddv << "\n"
-              << "Stdandard Error: £" << stderr << "\n";
+              << "\nMean Price: £" << std::fixed << std::setprecision(2) << mean << "\n"
+              << "\nStandard Deviation: £" << stddv << "\n"
+              << "\nStandard Error: £" << stderr << "\n";
 
     return 0;
 }

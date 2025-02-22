@@ -3,7 +3,7 @@
 ########################################################################
 
 # Compiler settings - Can be customized.
-CC = g++-11
+CC = g++
 CXXFLAGS = -std=gnu++17 -Wall
 LDFLAGS = 
 
