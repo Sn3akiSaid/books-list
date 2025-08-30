@@ -217,7 +217,7 @@ int main()
     std::vector<Book> selected_books = books;
 
     // Print out the full formatted book list.
-    std::cout << "\nHere is the full unfiltered books list:\n\n";
+    std::cout << "\nHere is the full unfiltered books list:\n \n";
     print_books(books);
 
     // Ask user about book subjects.
